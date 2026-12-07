@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramientas del portafolio</title>
+<style>body{background:#000;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 20px}
+a.bm{display:inline-block;background:#00f2ff;color:#000;font-weight:800;padding:12px 18px;border-radius:10px;text-decoration:none}
+li{margin:.5em 0}code{background:#222;padding:2px 6px;border-radius:4px}</style></head>
+<body>
+<h1>Actualizar desde Behance</h1>
+<p>1. Arrastra este botón a tu barra de marcadores (solo una vez):</p>
+<p><a class="bm" href="javascript:(async()=>{const id=(location.pathname.match(/gallery\/(\d+)/)||[])[1];if(!id)return alert('Abre primero tu proyecto de Behance.');for(let y=0;y<document.body.scrollHeight;y+=innerHeight){scrollTo(0,y);await new Promise(r=>setTimeout(r,150))}const s=new Set();document.querySelectorAll('img,source').forEach(e=>[e.currentSrc,e.src,e.srcset,e.getAttribute('data-src')].join(' ').split(/[\s,]+/).forEach(u=>{const m=u&&u.match(/project_modules\/[^/]+\/([a-f0-9]+\.[a-f0-9]+\.(png|jpe?g|gif|webp))/i);if(m&&m[1].includes(id))s.add(m[1])}));const t=[...s].join('\n');await navigator.clipboard.writeText(t);alert(s.size+' imágenes copiadas. Pégalas en Pages CMS → Behance → Imágenes.')})()">Copiar de Behance</a></p>
+<ol start="2">
+<li>Abre tu proyecto en Behance y haz clic en el marcador. Recorre la página y copia la lista de imágenes en orden.</li>
+<li>Entra a <a href="https://app.pagescms.org" style="color:#00f2ff">app.pagescms.org</a> → <b>Behance</b> → borra la lista anterior, pega y guarda.</li>
+<li>En 1–2 minutos la web queda actualizada.</li>
+</ol>
+</body></html>

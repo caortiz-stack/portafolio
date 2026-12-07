@@ -1,0 +1,56 @@
+# Editor privado: https://app.pagescms.org (entra con tu cuenta de GitHub)
+media:
+  input: media
+  output: media
+content:
+  - name: behance
+    label: Behance (contenido principal)
+    type: file
+    path: data/behance.json
+    format: json
+    fields:
+      - { name: proyecto, label: Enlace del proyecto en Behance, type: string }
+      - name: lista
+        label: "Imágenes en orden (una por línea). Pega aquí lo que copia el botón «Copiar de Behance»"
+        type: text
+  - name: publicaciones
+    label: Publicaciones (feed)
+    type: file
+    path: content/publicaciones.json
+    format: json
+    fields:
+      - name: publicaciones
+        label: "Publicaciones — se ordenan solas: destacadas primero, luego la más reciente"
+        type: object
+        list: true
+        fields:
+          - { name: titulo, label: Título, type: string, required: true }
+          - { name: fecha, label: Fecha, type: date }
+          - { name: categoria, label: "Categoría (ej. Branding, Motion, Stream) — crea filtros", type: string }
+          - name: archivos
+            label: "Imágenes y videos (puedes subir varios: se ven como carrusel)"
+            type: file
+            options: { multiple: true, extensions: [jpg, jpeg, png, webp, gif, avif, mp4, webm, mov] }
+          - { name: url, label: "Enlace de YouTube o Vimeo (opcional)", type: string }
+          - { name: descripcion, label: Descripción, type: text }
+          - { name: etiquetas, label: "Etiquetas (separadas por coma)", type: string }
+          - { name: enlace, label: "Enlace externo (opcional: Behance, Instagram…)", type: string }
+          - { name: destacado, label: Fijar arriba, type: boolean, default: false }
+          - { name: oculto, label: Ocultar, type: boolean, default: false }
+  - name: contacto
+    label: Contacto (popup)
+    type: file
+    path: data/contacto.json
+    format: json
+    fields:
+      - { name: correo, label: Correo principal, type: string }
+      - { name: whatsapp, label: "Usuario de WhatsApp (sin @)", type: string }
+      - { name: telegram, label: "Usuario de Telegram (sin @)", type: string }
+      - { name: behance, label: Enlace de Behance, type: string }
+      - { name: web, label: Enlace de tu web, type: string }
+      - { name: linkedin, label: "Enlace de LinkedIn (vacío = no se muestra)", type: string }
+      - { name: instagram, label: "Enlace de Instagram (vacío = no se muestra)", type: string }
+      - { name: x, label: "Enlace de X / Twitter (vacío = no se muestra)", type: string }
+      - { name: tiktok, label: "Enlace de TikTok (vacío = no se muestra)", type: string }
+      - { name: facebook, label: "Enlace de Facebook (vacío = no se muestra)", type: string }
+      - { name: discord, label: "Invitación de Discord (vacío = no se muestra)", type: string }

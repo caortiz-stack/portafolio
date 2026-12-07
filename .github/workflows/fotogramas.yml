@@ -24,7 +24,9 @@ jobs:
           echo "ID=$ID" >> "$GITHUB_ENV"
       - name: Descargar video
         run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null) &
           pipx install yt-dlp >/dev/null
+          wait
           yt-dlp --no-playlist -S "res:1920,vcodec:h264" -o "/tmp/v.%(ext)s" "https://www.tiktok.com/@x/video/$ID"
           ls -la /tmp
       - name: Extraer 24 fotogramas

@@ -1,0 +1,52 @@
+name: Fotogramas de TikTok
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Enlace completo del video de TikTok
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: fotogramas
+  cancel-in-progress: false
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      URL: ${{ inputs.url }}
+    steps:
+      - name: Validar enlace
+        run: |
+          ID=$(printf '%s' "$URL" | grep -oP '^https://(www\.)?tiktok\.com/@[\w.-]+/video/\K[0-9]{8,25}(?=([/?#]|$))' || true)
+          [ -n "$ID" ] || { echo "Enlace no válido"; exit 1; }
+          echo "ID=$ID" >> "$GITHUB_ENV"
+      - name: Descargar video
+        run: |
+          pipx install yt-dlp >/dev/null
+          yt-dlp --no-playlist -S "res:1920,vcodec:h264" -o "/tmp/v.%(ext)s" "https://www.tiktok.com/@x/video/$ID"
+          ls -la /tmp
+      - name: Extraer 24 fotogramas
+        run: |
+          V=$(ls /tmp/v.* | head -1)
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
+          mkdir -p "out/$ID"
+          for i in $(seq 0 23); do
+            T=$(awk -v d="$D" -v i="$i" 'BEGIN{printf "%.3f", (i+0.5)*d/24}')
+            N=$(printf '%02d' $((i+1)))
+            ffmpeg -v error -ss "$T" -i "$V" -frames:v 1 -vf "scale='min(1080,iw)':-2:flags=lanczos" -c:v libwebp -quality 90 "out/$ID/$N.webp"
+            echo "$N $T" >> "out/$ID/tiempos.txt"
+          done
+          printf '{"id":"%s","duracion":%s,"total":24}\n' "$ID" "$D" > "out/$ID/listo.json"
+      - name: Guardar en la rama frames (sin historial)
+        run: |
+          git config --global user.name "fotogramas-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 --branch frames "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev 2>/dev/null || mkdir prev
+          mkdir -p nuevo
+          # conserva los 6 videos más recientes y agrega el nuevo
+          if [ -d prev/frames ]; then ls -t prev/frames | grep -vx "$ID" | head -5 | while read d; do mkdir -p nuevo/frames; cp -r "prev/frames/$d" nuevo/frames/; done; fi
+          mkdir -p nuevo/frames && cp -r "out/$ID" nuevo/frames/
+          cd nuevo && git init -q -b frames && git add -A && git commit -qm "Fotogramas $ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" frames
